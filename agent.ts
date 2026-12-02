@@ -1,0 +1,26 @@
+import { createAgent, tool } from "langchain";
+import * as z from "zod";
+
+const getWeather = tool(
+  (input: { city: string }) => `It's always sunny in ${input.city}!`,
+  {
+    name: "get_weather",
+    description: "Get the weather for a given city",
+    schema: z.object({
+      city: z.string().describe("The city to get the weather for"),
+    }),
+  }
+);
+
+const agent = createAgent({
+  model: "google:gemini-3.5-flash-lite",
+  tools: [getWeather],
+  systemPrompt: "You are a helpful assistant.",
+});
+
+const result = await agent.invoke({
+  messages: [{ role: "user", content: "What's the weather in San Francisco?" }],
+});
+
+const lastMessage = result.messages[result.messages.length - 1];
+console.log(lastMessage.content);
